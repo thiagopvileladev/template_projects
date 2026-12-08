@@ -13,7 +13,6 @@ class FaixaForm(forms.ModelForm):
     class Meta:
         model = Faixa
         fields = ('album', 'titulo', 'genero', 'bpm', 'duracao_ms', 'isrc', 'popularidade', 'spotify_id')
-        # Preenchido pela importação do Spotify; não é digitado pelo curador.
         widgets = {'spotify_id': forms.HiddenInput}
         help_texts = {
             'bpm': 'Andamento em batidas por minuto (20 a 300).',
@@ -22,7 +21,6 @@ class FaixaForm(forms.ModelForm):
         }
 
     def clean_isrc(self):
-        # ISRC vazio vira NULL: o campo é único e vários "" dariam conflito.
         isrc = (self.cleaned_data.get('isrc') or '').strip().upper()
         return isrc or None
 
@@ -51,7 +49,6 @@ class ColecaoForm(forms.ModelForm):
         widgets = {'faixas': forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'})}
 
     def __init__(self, *args, usuario, **kwargs):
-        # O usuário vem da view: necessário para validar nome único por usuário.
         self.usuario = usuario
         super().__init__(*args, **kwargs)
         self.fields['faixas'].queryset = Faixa.objects.select_related('album')

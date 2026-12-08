@@ -69,7 +69,6 @@ class FaixaCrudTests(BaseAcervoTest):
         self.assertEqual(Faixa.objects.get(titulo='Sweet Nothing').isrc, 'GBARL1200619')
 
     def test_isrc_vazio_em_varias_faixas(self):
-        # ISRC é único, mas vazio vira NULL e não conflita.
         self.entrar()
         self.client.post(reverse('acervo:faixa_nova'), self.dados(titulo='A'))
         self.client.post(reverse('acervo:faixa_nova'), self.dados(titulo='B'))
@@ -144,8 +143,6 @@ class AvaliacaoTests(BaseAcervoTest):
 
 
 class BuscaTests(BaseAcervoTest):
-    """UC04 — Buscar Músicas no Acervo."""
-
     def setUp(self):
         super().setUp()
         outro_album = Album.objects.create(titulo='Random Access Memories', artista='Daft Punk')

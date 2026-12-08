@@ -6,8 +6,6 @@ from .models import Usuario
 
 
 class CadastroForm(UserCreationForm):
-    """Cadastro de curador. A senha passa pelos validadores do settings."""
-
     class Meta:
         model = Usuario
         fields = ('email', 'username')
@@ -15,7 +13,6 @@ class CadastroForm(UserCreationForm):
         help_texts = {'username': 'Como você vai aparecer no TrackVault.'}
 
     def clean_email(self):
-        # E-mail sempre minúsculo: evita contas duplicadas como A@x.com e a@x.com.
         email = self.cleaned_data['email'].strip().lower()
         if Usuario.objects.filter(email=email).exists():
             raise forms.ValidationError('Já existe uma conta com este e-mail.')
@@ -23,16 +20,12 @@ class CadastroForm(UserCreationForm):
 
 
 class LoginForm(AuthenticationForm):
-    """Login por e-mail (UC01)."""
-
     username = forms.EmailField(
         label='E-mail',
         widget=forms.EmailInput(attrs={'autofocus': True, 'autocomplete': 'email'}),
     )
 
     error_messages = {
-        # Mensagem do fluxo alternativo 3a do UC01. Não diz qual dos dois está
-        # errado, para não revelar se o e-mail existe.
         'invalid_login': 'E-mail ou senha incorretos.',
         'inactive': 'Esta conta está desativada.',
         'bloqueado': 'Muitas tentativas de login. Aguarde 15 minutos e tente novamente.',

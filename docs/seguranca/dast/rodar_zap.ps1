@@ -1,13 +1,4 @@
-﻿# Executa a varredura DAST do TrackVault com o OWASP ZAP (Windows PowerShell).
-#
-# Uso, na raiz do repositório:
-#   powershell -ExecutionPolicy Bypass -File docs\seguranca\dast\rodar_zap.ps1 -Rodada 1-inicial
-#   powershell -ExecutionPolicy Bypass -File docs\seguranca\dast\rodar_zap.ps1 -Rodada 2-final
-#
-# Gera em docs\seguranca\dast\<Rodada>\: relatórios HTML/JSON/MD do ZAP,
-# o log completo da execução e execucao.txt (data, duração, commit, versões).
-
-param(
+﻿param(
     [Parameter(Mandatory = $true)][ValidateSet('1-inicial', '2-final')][string]$Rodada,
     [string]$Zap = 'C:\Program Files\ZAP\Zed Attack Proxy\zap.bat'
 )
@@ -30,9 +21,6 @@ $inicio = Get-Date
 Write-Host "Alvo: https://trackvault-3hpa.onrender.com | Rodada: $Rodada | Commit: $commit | $versaoZap"
 Write-Host 'A varredura leva de 30 a 60 minutos. Não feche esta janela.'
 
-# O zap.bat procura o .jar na pasta atual: executa a partir da pasta do ZAP.
-# -cmd: sem interface gráfica | -port/-dir: não conflita com um ZAP aberto
-# Mensagens do Java no stderr não devem interromper o script.
 $ErrorActionPreference = 'Continue'
 Push-Location (Split-Path $Zap)
 try {

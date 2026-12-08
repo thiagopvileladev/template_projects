@@ -1,5 +1,3 @@
-"""Testes do relatório consolidado (UC05)."""
-
 from django.test import TestCase
 from django.urls import reverse
 
@@ -58,14 +56,13 @@ class RelatorioTests(TestCase):
         rock = next(g for g in r['por_genero'] if g['genero'] == 'rock')
         self.assertEqual(rock['qtd'], 1)
         self.assertEqual(rock['media_nota'], 10)
-        self.assertEqual(rock['largura'], 35)  # 1 de 3 (maior grupo) = 33% -> 35% (passos de 5)
+        self.assertEqual(rock['largura'], 35)
 
     def test_escopo_minhas_avaliacoes(self):
         _, r = self.gerar(escopo='minhas')
         self.assertEqual(r['total_faixas'], 2)
         self.assertEqual(r['total_avaliacoes'], 2)
         self.assertAlmostEqual(r['media_geral'], 8)
-        # A média de cada faixa considera só as minhas notas.
         feel = next(f for f in r['faixas'] if f.pk == self.feel.pk)
         self.assertEqual(feel.media, 9)
 
@@ -101,7 +98,7 @@ class RelatorioTests(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertIn('attachment', resposta['Content-Disposition'])
         linhas = resposta.content.decode('utf-8-sig').strip().splitlines()
-        self.assertEqual(len(linhas), 2)  # cabeçalho + 1 faixa
+        self.assertEqual(len(linhas), 2)
         self.assertIn('Come Together;The Beatles;Abbey Road;1969;Rock;82', linhas[1])
 
     def test_csv_neutraliza_formulas(self):

@@ -17,7 +17,7 @@ class CadastroTests(TestCase):
         })
         self.assertRedirects(resposta, reverse('core:home'))
         usuario = Usuario.objects.get()
-        self.assertEqual(usuario.email, 'curador@exemplo.com')  # salvo em minúsculas
+        self.assertEqual(usuario.email, 'curador@exemplo.com')
         self.assertEqual(int(self.client.session['_auth_user_id']), usuario.pk)
 
     def test_cadastro_rejeita_email_repetido(self):
@@ -65,11 +65,9 @@ class LoginTests(TestCase):
         self.assertNotIn('_auth_user_id', self.client.session)
 
     def test_bloqueia_apos_5_tentativas_erradas(self):
-        """SAST-01: força bruta no login."""
         url = reverse('accounts:login')
         for _ in range(5):
             self.client.post(url, {'username': 'curador@exemplo.com', 'password': 'errada'})
-        # Mesmo com a senha certa, a conta fica bloqueada temporariamente.
         resposta = self.client.post(url, {'username': 'CURADOR@exemplo.com', 'password': SENHA})
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, 'Muitas tentativas de login')

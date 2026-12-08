@@ -13,7 +13,7 @@ BASE = '/api/v1'
 
 class BaseAPITest(APITestCase):
     def setUp(self):
-        cache.clear()  # zera os contadores de limite de requisições
+        cache.clear()
         self.curador = Usuario.objects.create_user(username='curador', email='c@ex.com', password=SENHA)
         self.outro = Usuario.objects.create_user(username='outro', email='o@ex.com', password=SENHA)
         self.album = Album.objects.create(titulo='18 Months', artista='Calvin Harris', ano_lancamento=2012)
@@ -34,7 +34,6 @@ class FaixasAPITests(BaseAPITest):
         dados = resposta.json()
         self.assertEqual(dados['count'], 2)
         self.assertIn('next', dados)
-        # Campos do contrato da Fase 1.
         faixa = next(f for f in dados['results'] if f['id'] == self.faixa.pk)
         for campo in ('id', 'titulo', 'artista', 'genero', 'bpm'):
             self.assertIn(campo, faixa)
@@ -105,7 +104,6 @@ class TokenAPITests(BaseAPITest):
         self.assertEqual(resposta.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
 
     def test_x_forwarded_for_forjado_nao_burla_limite(self):
-        """SAST-02: o cliente forja um IP diferente a cada tentativa."""
         url = f'{BASE}/auth/token/'
         for i in range(5):
             self.client.post(url, {'email': 'x@ex.com', 'password': 'e'}, format='json',
@@ -116,18 +114,13 @@ class TokenAPITests(BaseAPITest):
 
     @override_settings(CLIENT_IP_HEADER='HTTP_CF_CONNECTING_IP')
     def test_render_proxies_rotativos_usam_ip_do_cloudflare(self):
-        """
-        SAST-02 (revisado em produção): no Render o REMOTE_ADDR é o IP interno
-        de um proxy que muda a cada requisição; o cliente real vem em
-        CF-Connecting-IP. O limite precisa contar pelo cliente real.
-        """
         url = f'{BASE}/auth/token/'
         codigos = []
         for i in range(6):
             r = self.client.post(url, {'email': 'x@ex.com', 'password': 'e'}, format='json',
-                                 REMOTE_ADDR=f'10.29.{i}.1',          # proxy interno rotativo
-                                 HTTP_CF_CONNECTING_IP='203.0.113.7',  # cliente real
-                                 HTTP_X_FORWARDED_FOR=f'198.51.100.{i}')  # forjado pelo cliente
+                                 REMOTE_ADDR=f'10.29.{i}.1',
+                                 HTTP_CF_CONNECTING_IP='203.0.113.7',
+                                 HTTP_X_FORWARDED_FOR=f'198.51.100.{i}')
             codigos.append(r.status_code)
         self.assertEqual(codigos[-1], status.HTTP_429_TOO_MANY_REQUESTS, codigos)
 
@@ -137,7 +130,6 @@ class TokenAPITests(BaseAPITest):
         self.assertEqual(resposta.status_code, status.HTTP_200_OK)
 
     def test_bloqueio_por_conta_compartilhado_com_o_site(self):
-        """SAST-01: erros no site também bloqueiam a geração de token pela API."""
         for _ in range(5):
             self.client.post('/contas/entrar/', {'username': 'c@ex.com', 'password': 'errada'})
         resposta = self.client.post(f'{BASE}/auth/token/', {'email': 'c@ex.com', 'password': SENHA}, format='json')
@@ -212,7 +204,6 @@ class AvaliacoesAPITests(BaseAPITest):
 class DocumentacaoAPITests(BaseAPITest):
     def test_swagger_e_schema(self):
         self.assertEqual(self.client.get(f'{BASE}/docs/').status_code, 200)
-        # Script de inicialização do Swagger servido à parte (sem JS inline).
         self.assertEqual(self.client.get(f'{BASE}/docs/', {'script': ''}).status_code, 200)
         schema = self.client.get(f'{BASE}/schema/')
         self.assertEqual(schema.status_code, 200)

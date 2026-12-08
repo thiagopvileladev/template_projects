@@ -5,7 +5,6 @@ from acervo.models import Avaliacao, Faixa
 
 
 def home(request):
-    """Dashboard / catálogo principal (protótipo, Tela 1)."""
     genero_top = (Faixa.objects.values('genero').annotate(qtd=Count('id'))
                   .order_by('-qtd').first())
     destaques = (Faixa.objects.select_related('album')

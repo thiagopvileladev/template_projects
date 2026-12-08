@@ -1,10 +1,3 @@
-"""
-Models do acervo musical — docs/banco-de-dados/modelo_de_dados.md.
-
-Campos acrescentados em relação ao DER da Fase 1 (genero, bpm, popularidade,
-spotify_id da faixa) estão justificados em docs/fase2/mudancas_fase1.md.
-"""
-
 from datetime import date
 
 from django.conf import settings
@@ -145,7 +138,6 @@ class Avaliacao(models.Model):
         verbose_name = 'avaliação'
         verbose_name_plural = 'avaliações'
         constraints = [
-            # Cada curador avalia uma faixa uma única vez (pode editar depois).
             models.UniqueConstraint(
                 fields=['usuario', 'faixa'], name='avaliacao_unica_por_usuario'
             ),
@@ -169,8 +161,6 @@ class Colecao(models.Model):
     nome = models.CharField(max_length=120)
     descricao = models.CharField('descrição', max_length=500, blank=True)
     is_publica = models.BooleanField('pública', default=False)
-    # Relacionamento N:N do DER (FAIXA }|--|{ COLECAO).
-    # O Django cria a tabela intermediária acervo_colecao_faixas.
     faixas = models.ManyToManyField(Faixa, related_name='colecoes', blank=True)
 
     class Meta:
@@ -190,10 +180,6 @@ class Colecao(models.Model):
         return reverse('acervo:colecao_detalhe', args=[self.pk])
 
     def capas_mosaico(self):
-        """Até 4 capas diferentes das faixas, para o mosaico (como playlists).
-
-        Usa self.faixas.all(), aproveitando o prefetch_related das views.
-        """
         capas = []
         for faixa in self.faixas.all():
             capa = faixa.album.capa_url
@@ -201,5 +187,4 @@ class Colecao(models.Model):
                 capas.append(capa)
                 if len(capas) == 4:
                     break
-        # Mosaico 2x2 precisa de 4; com menos, mostra só a primeira capa inteira.
         return capas if len(capas) == 4 else capas[:1]

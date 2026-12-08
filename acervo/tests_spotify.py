@@ -1,10 +1,3 @@
-"""
-Testes da integração com o Spotify (UC03).
-
-O Spotify é simulado com unittest.mock: os testes não fazem chamadas reais,
-então rodam sem internet e sem credenciais, e conseguem reproduzir falhas
-(timeout, queda de conexão, JSON inválido, limite de requisições).
-"""
 
 from io import StringIO
 from unittest import mock
@@ -69,7 +62,6 @@ class SpotifyServiceTests(TestCase):
         self.assertEqual(faixa.album_ano, 2012)
         self.assertEqual(faixa.capa_url, 'https://i.scdn.co/image/capa-grande')
         self.assertEqual(faixa.duracao_formatada, '3:26')
-        # Timeout de 5 s e token no cabeçalho, como no plano de integração.
         _, kwargs = get.call_args
         self.assertEqual(kwargs['timeout'], 5)
         self.assertEqual(kwargs['headers'], {'Authorization': 'Bearer token-123'})
@@ -133,7 +125,6 @@ class SpotifyServiceTests(TestCase):
     @mock.patch('acervo.services.spotify_service.requests.get')
     @mock.patch('acervo.services.spotify_service.requests.post', return_value=TOKEN_OK)
     def test_campos_opcionais_ausentes(self, post, get):
-        # Se o Spotify deixar de enviar algum campo, a importação continua.
         minimo = {'id': 'abc123', 'name': 'Faixa', 'album': {'name': 'Álbum'}}
         get.return_value = resposta_fake(json_data=minimo)
         faixa = spotify_service.obter_faixa('abc123')
@@ -186,13 +177,11 @@ class ImportacaoViewTests(TestCase):
         album = Album.objects.get(spotify_id='7w19PFbxAjwZ7UVNp9z0uT')
         self.assertEqual(album.capa_url, 'https://i.scdn.co/image/capa-grande')
 
-        # O formulário abre preenchido para o curador conferir (UC03, passo 4).
         form = self.client.get(reverse('acervo:faixa_nova')).context['form']
         self.assertEqual(form.initial['titulo'], 'Feel So Close')
         self.assertEqual(form.initial['isrc'], 'GBARL1100849')
         self.assertEqual(form.initial['album'], album.pk)
 
-        # O curador completa gênero e BPM e salva.
         self.client.post(reverse('acervo:faixa_nova'), {
             'album': album.pk, 'titulo': 'Feel So Close', 'genero': 'eletronica', 'bpm': 128,
             'duracao_ms': 206413, 'isrc': 'GBARL1100849', 'popularidade': 74,
@@ -233,7 +222,6 @@ def album_json(nome, artistas, album_id='alb1', capa='https://i.scdn.co/image/ca
 
 @override_settings(SPOTIFY_CLIENT_ID='id-teste', SPOTIFY_CLIENT_SECRET='segredo-teste')
 class BuscarCapasTests(TestCase):
-    """Comando buscar_capas: completa as capas dos álbuns pela API do Spotify."""
 
     def setUp(self):
         cache.clear()
@@ -252,14 +240,13 @@ class BuscarCapasTests(TestCase):
             'Abbey Road': album_json('Abbey Road (Remastered 2009)', ['The Beatles'], 'abbey'),
             'Elis & Tom': album_json('Elis & Tom', ['Elis Regina', 'Antônio Carlos Jobim'], 'elis'),
         }
-        # Responde conforme o álbum pesquisado (a ordem de consulta não importa).
         get.side_effect = lambda caminho, params: {'albums': {'items': [
             r for nome, r in respostas.items() if f'album:{nome} ' in params['q']]}}
         saida = self.rodar()
         self.abbey.refresh_from_db(); self.elis.refresh_from_db()
         self.assertEqual((self.abbey.capa_url, self.abbey.spotify_id), ('https://i.scdn.co/image/capa', 'abbey'))
         self.assertEqual(self.elis.spotify_id, 'elis')
-        self.assertEqual(get.call_count, 2)  # o álbum que já tinha capa não é consultado
+        self.assertEqual(get.call_count, 2)
         self.assertIn('Capas atualizadas: 2', saida)
 
     @mock.patch('acervo.services.spotify_service._get')
@@ -291,7 +278,7 @@ class BuscarCapasTests(TestCase):
 
     @mock.patch('acervo.services.spotify_service.requests.post', side_effect=requests.ConnectionError)
     def test_spotify_fora_do_ar_nao_quebra_o_deploy(self, post):
-        saida = self.rodar()  # não pode lançar exceção
+        saida = self.rodar()
         self.assertIn('Spotify indisponível', saida)
         self.assertFalse(Album.objects.exclude(pk=self.com_capa.pk).exclude(capa_url='').exists())
 

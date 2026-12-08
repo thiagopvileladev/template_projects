@@ -1,12 +1,3 @@
-"""
-CRUD do acervo (UC02 — Gerenciar Acervo).
-
-Regras de acesso:
-- Consultar álbuns e faixas é público (visitantes também navegam pelo acervo).
-- Incluir, alterar e excluir exige login (UC02, pré-condição UC01).
-- Avaliações e coleções pertencem a um usuário: só o dono altera ou exclui.
-  Coleções privadas só aparecem para o dono.
-"""
 
 import csv
 
@@ -37,7 +28,6 @@ from .services import spotify_service
 ITENS_POR_PAGINA = 20
 
 
-# --- Álbuns -------------------------------------------------------------------
 
 class AlbumListView(ListView):
     model = Album
@@ -89,10 +79,8 @@ class AlbumDeleteView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
     extra_context = {'aviso': 'Todas as faixas e avaliações deste álbum também serão excluídas.'}
 
 
-# --- Faixas -------------------------------------------------------------------
 
 class FaixaListView(ListView):
-    """Lista de faixas com busca por múltiplos critérios (UC04)."""
 
     model = Faixa
     paginate_by = ITENS_POR_PAGINA
@@ -100,7 +88,6 @@ class FaixaListView(ListView):
     def get_queryset(self):
         self.form = BuscaFaixaForm(self.request.GET or None, usuario=self.request.user)
         if self.form.is_bound and not self.form.is_valid():
-            # Filtro inválido (ex.: nota 50): mostra o erro e nenhum resultado.
             return Faixa.objects.none()
         filtros = self.form.cleaned_data if self.form.is_bound else {}
         return filtrar_faixas(filtros)
@@ -108,7 +95,6 @@ class FaixaListView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['form'] = self.form
-        # Mantém os filtros ao trocar de página.
         params = self.request.GET.copy()
         params.pop('page', None)
         context['query_string'] = params.urlencode()
@@ -140,11 +126,9 @@ class FaixaCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
 
     def get_initial(self):
         initial = super().get_initial()
-        # Permite chegar já com o álbum escolhido: /faixas/nova/?album=3
         album_id = self.request.GET.get('album')
         if album_id and album_id.isdigit():
             initial['album'] = album_id
-        # Dados vindos da importação do Spotify (UC03, passo 4).
         if self.request.method == 'GET':
             self.importado = self.request.session.pop(SESSAO_IMPORTACAO, None)
             if self.importado:
@@ -180,19 +164,12 @@ class FaixaDeleteView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
     extra_context = {'aviso': 'As avaliações desta faixa também serão excluídas.'}
 
 
-# --- Importação do Spotify (UC03) ---------------------------------------------
 
 SESSAO_IMPORTACAO = 'importacao_spotify'
 
 
 @login_required
 def importar_spotify(request):
-    """
-    GET  ?q=termo  -> pesquisa no Spotify e lista os resultados.
-    POST spotify_id -> importa a faixa escolhida: cria/reaproveita o álbum e
-                       abre o formulário de nova faixa já preenchido.
-    Em qualquer falha do Spotify, mostra a mensagem e oferece o cadastro manual.
-    """
     if request.method == 'POST':
         try:
             dados = spotify_service.obter_faixa(request.POST.get('spotify_id', ''))
@@ -210,7 +187,6 @@ def importar_spotify(request):
             'album': album.pk,
             'titulo': dados.titulo,
             'duracao_ms': dados.duracao_ms,
-            # ISRC é único: não sugere um que já pertence a outra faixa.
             'isrc': dados.isrc if dados.isrc and not Faixa.objects.filter(isrc=dados.isrc).exists() else '',
             'popularidade': dados.popularidade,
             'spotify_id': dados.spotify_id,
@@ -234,7 +210,6 @@ def importar_spotify(request):
 
 
 def _album_da_importacao(dados):
-    """Reaproveita o álbum (pelo ID do Spotify ou título+artista) ou cria um novo."""
     if dados.album_spotify_id:
         album = Album.objects.filter(spotify_id=dados.album_spotify_id).first()
         if album:
@@ -243,7 +218,6 @@ def _album_da_importacao(dados):
         titulo__iexact=dados.album_titulo, artista__iexact=dados.artista
     ).first()
     if album:
-        # Completa dados que faltavam no álbum cadastrado manualmente.
         if not album.capa_url and dados.capa_url:
             album.capa_url = dados.capa_url
         if not album.spotify_id and dados.album_spotify_id:
@@ -259,7 +233,6 @@ def _album_da_importacao(dados):
     )
 
 
-# --- Relatórios (UC05) ----------------------------------------------------------
 
 def _relatorio_do_request(request):
     form = RelatorioForm(request.GET or None)
@@ -282,7 +255,6 @@ def relatorio(request):
 
 @login_required
 def relatorio_csv(request):
-    """Exporta a tabela consolidada em CSV (abre no Excel/Planilhas)."""
     form, dados = _relatorio_do_request(request)
     if dados is None:
         messages.error(request, 'Corrija os filtros antes de exportar.')
@@ -290,12 +262,11 @@ def relatorio_csv(request):
 
     resposta = HttpResponse(content_type='text/csv; charset=utf-8')
     resposta['Content-Disposition'] = 'attachment; filename="trackvault-relatorio.csv"'
-    resposta.write('﻿')  # BOM: o Excel reconhece os acentos
+    resposta.write('﻿')
     escritor = csv.writer(resposta, delimiter=';')
     escritor.writerow(['Título', 'Artista', 'Álbum', 'Ano', 'Gênero', 'BPM',
                        'Popularidade', 'Média das notas', 'Avaliações'])
     for f in dados['faixas']:
-        # Toda linha passa por _linha_csv_segura, que neutraliza fórmulas (achado SAST-03).
         escritor.writerow(_linha_csv_segura([  # nosemgrep: python.django.security.injection.csv-writer-injection.csv-writer-injection
             f.titulo, f.album.artista, f.album.titulo,
             f.album.ano_lancamento or '', f.get_genero_display(), f.bpm or '',
@@ -310,11 +281,6 @@ INICIO_FORMULA = ('=', '+', '-', '@', '\t', '\r', '|', '%')
 
 
 def _linha_csv_segura(celulas):
-    """
-    Evita "CSV injection" (OWASP): no Excel/Planilhas, uma célula que começa
-    com = + - @ (mesmo após espaços) é executada como fórmula. Essas células
-    recebem um apóstrofo na frente e passam a ser texto.
-    """
     seguras = []
     for celula in celulas:
         texto = str(celula)
@@ -324,7 +290,6 @@ def _linha_csv_segura(celulas):
     return seguras
 
 
-# --- Avaliações (uma por usuário e faixa) -------------------------------------
 
 @login_required
 def avaliar_faixa(request, pk):
@@ -354,8 +319,6 @@ def avaliar_faixa(request, pk):
 @login_required
 @require_POST
 def excluir_avaliacao(request, pk):
-    # Filtrar pelo usuário garante que ninguém apaga avaliação de outra pessoa:
-    # se não for o dono, a avaliação "não existe" (404).
     avaliacao = get_object_or_404(Avaliacao, pk=pk, usuario=request.user)
     faixa_pk = avaliacao.faixa_id
     avaliacao.delete()
@@ -363,20 +326,18 @@ def excluir_avaliacao(request, pk):
     return redirect('acervo:faixa_detalhe', pk=faixa_pk)
 
 
-# --- Coleções -----------------------------------------------------------------
 
 class ColecaoListView(ListView):
     model = Colecao
     paginate_by = ITENS_POR_PAGINA
 
     def get_queryset(self):
-        # Públicas de todos + todas do próprio usuário.
         visiveis = Q(is_publica=True)
         if self.request.user.is_authenticated:
             visiveis |= Q(usuario=self.request.user)
         return (Colecao.objects.filter(visiveis)
                 .select_related('usuario')
-                .prefetch_related('faixas__album')  # capas do mosaico
+                .prefetch_related('faixas__album')
                 .annotate(total_faixas=Count('faixas')))
 
 
@@ -397,7 +358,6 @@ class ColecaoDetailView(DetailView):
 
 
 class DonoColecaoMixin(LoginRequiredMixin):
-    """Restringe a edição/exclusão às coleções do próprio usuário (404 se não for)."""
 
     def get_queryset(self):
         return Colecao.objects.filter(usuario=self.request.user)

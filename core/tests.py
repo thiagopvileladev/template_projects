@@ -13,7 +13,7 @@ class PopularDemoTests(TestCase):
     @mock.patch.dict('os.environ', {'DEMO_PASSWORD': 'SenhaDemo!2026'})
     def test_cria_dados_e_e_idempotente(self):
         call_command('popular_demo', stdout=StringIO())
-        call_command('popular_demo', stdout=StringIO())  # rodar de novo não duplica
+        call_command('popular_demo', stdout=StringIO())
         self.assertEqual(Usuario.objects.count(), 2)
         self.assertEqual(Faixa.objects.count(), 11)
         self.assertEqual(Avaliacao.objects.count(), 9)

@@ -1,19 +1,3 @@
-"""
-Completa as capas dos álbuns usando a Spotify Web API.
-
-Uso:
-    python manage.py buscar_capas            # grava capa e ID do Spotify
-    python manage.py buscar_capas --simular  # só mostra o que encontraria
-
-Procura apenas os álbuns sem capa, usando o mesmo SpotifyService do cadastro
-(timeout, token em cache e tratamento de falhas). Só aceita um resultado
-quando título e artista correspondem, para não gravar capa errada.
-
-Nunca interrompe o deploy: se o Spotify estiver fora do ar ou sem
-credenciais, avisa e termina normalmente; o site continua mostrando o
-ícone padrão no lugar da capa.
-"""
-
 from django.core.management.base import BaseCommand
 
 from acervo.models import Album
@@ -48,7 +32,6 @@ class Command(BaseCommand):
             if simular:
                 continue
             album.capa_url = resultado.capa_url
-            # O ID do Spotify é único: só grava se nenhum outro álbum já o usa.
             if not album.spotify_id and not Album.objects.filter(spotify_id=resultado.spotify_id).exists():
                 album.spotify_id = resultado.spotify_id
             album.save(update_fields=['capa_url', 'spotify_id'])

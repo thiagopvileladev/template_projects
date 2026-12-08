@@ -73,13 +73,13 @@ Cada correção tem teste automatizado:
 
 | Fonte | Regra | Local | Por que é falso positivo | Tratamento |
 |---|---|---|---|---|
-| Bandit | B105 *hardcoded password* | `acervo/services/spotify_service.py:24` | `TOKEN_URL` é a URL pública do OAuth do Spotify; o nome da variável contém "token" | `# nosec B105` com justificativa |
-| Bandit | B105 | `acervo/services/spotify_service.py:26` | `CACHE_TOKEN` é o nome da chave no cache | `# nosec B105` com justificativa |
-| Bandit | B105 | `api/views.py:149` | Texto de exemplo na documentação Swagger (`"sua-senha"`) | `# nosec B105` com justificativa |
-| Bandit | B105 | `config/settings.py:167` | `'5/min'` é a taxa de requisições do limite `token` | `# nosec B105` com justificativa |
+| Bandit | B105 *hardcoded password* | `acervo/services/spotify_service.py:24` | `TOKEN_URL` é a URL pública do OAuth do Spotify; o nome da variável contém "token" | `# nosec B105` (justificativa registrada nesta tabela) |
+| Bandit | B105 | `acervo/services/spotify_service.py:26` | `CACHE_TOKEN` é o nome da chave no cache | `# nosec B105` (justificativa registrada nesta tabela) |
+| Bandit | B105 | `api/views.py:149` | Texto de exemplo na documentação Swagger (`"sua-senha"`) | `# nosec B105` (justificativa registrada nesta tabela) |
+| Bandit | B105 | `config/settings.py:167` | `'5/min'` é a taxa de requisições do limite `token` | `# nosec B105` (justificativa registrada nesta tabela) |
 | Bandit | B105/B106 | 12 ocorrências em `*/tests.py` e `acervo/tests_*.py` | Senhas e tokens **fictícios** criados no banco temporário dos testes, destruído ao final; não dão acesso a nenhum ambiente real | Mantidos e documentados (ver riscos aceitos) |
-| Semgrep | `logger-credential-disclosure` | `acervo/services/spotify_service.py:111` | A mensagem contém a palavra "token", mas registra apenas o **tipo** da exceção (ex.: `Timeout`), nunca o token ou as credenciais | `# nosemgrep` com justificativa |
-| Semgrep | `csv-writer-injection` (após a correção) | `acervo/views.py` | A regra não reconhece o sanitizador próprio `_linha_csv_segura`, coberto por testes | `# nosemgrep` com justificativa |
+| Semgrep | `logger-credential-disclosure` | `acervo/services/spotify_service.py:111` | A mensagem contém a palavra "token", mas registra apenas o **tipo** da exceção (ex.: `Timeout`), nunca o token ou as credenciais | `# nosemgrep` (justificativa registrada nesta tabela) |
+| Semgrep | `csv-writer-injection` (após a correção) | `acervo/views.py` | A regra não reconhece o sanitizador próprio `_linha_csv_segura`, coberto por testes | `# nosemgrep` (justificativa registrada nesta tabela) |
 
 #### Riscos aceitos
 
@@ -98,7 +98,7 @@ Relatórios em [`sast/2-final/`](sast/2-final/).
 | Fonte | Inicial | Final | Observação |
 |---|---|---|---|
 | Semgrep | 2 | **0** | 1 corrigido (SAST-03) + 1 falso positivo anotado |
-| Bandit — código da aplicação | 4 | **0** | Falsos positivos anotados com `# nosec` e justificativa |
+| Bandit — código da aplicação | 4 | **0** | Falsos positivos anotados com `# nosec B105`; justificativas registradas na tabela de falsos positivos |
 | Bandit — arquivos de teste | 12 | 18 | Apenas senhas fictícias de teste (risco aceito); o número subiu porque foram criados testes novos para SAST-01 e SAST-02 |
 | pip-audit | 0 | **0** | 25 pacotes, nenhuma CVE conhecida |
 | Revisão manual | 2 | **0** | SAST-01 e SAST-02 corrigidos e cobertos por testes |

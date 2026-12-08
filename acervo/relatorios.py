@@ -1,11 +1,3 @@
-"""
-Relatório consolidado da coleção (UC05 — Gerar Relatório da Coleção / F05).
-
-Indicadores previstos no UC05 e no protótipo da Tela 3:
-média geral das notas, total de álbuns e faixas, faixas por gênero, média de
-popularidade, artista mais avaliado e média de BPM por gênero.
-"""
-
 from django import forms
 from django.db.models import Avg, Count, Q
 
@@ -38,7 +30,6 @@ class RelatorioForm(forms.Form):
 
 
 def gerar_relatorio(filtros, usuario):
-    """Calcula os indicadores a partir dos filtros validados (cleaned_data)."""
     so_minhas = filtros.get('escopo') == 'minhas'
     filtro_avaliacao = Q(avaliacoes__usuario=usuario) if so_minhas else Q()
 
@@ -91,7 +82,6 @@ def gerar_relatorio(filtros, usuario):
         g['rotulo'] = rotulos.get(g['genero'], g['genero'])
         g['media_nota'] = medias_genero.get(g['genero'])
         g['percentual'] = round(100 * g['qtd'] / totais['total_faixas']) if totais['total_faixas'] else 0
-        # Largura da barra em passos de 5% (classes CSS tv-w-N, sem style inline).
         g['largura'] = 5 * round(20 * g['qtd'] / maior) if maior else 0
 
     return {

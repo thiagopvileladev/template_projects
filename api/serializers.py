@@ -1,10 +1,3 @@
-"""
-Serializers: convertem os models em JSON e validam o JSON recebido.
-
-Dados pessoais dos usuários (e-mail) nunca são expostos: avaliações e
-coleções mostram apenas o nome de usuário.
-"""
-
 from django.contrib.auth import authenticate
 from rest_framework import serializers
 
@@ -66,7 +59,6 @@ class AvaliacaoSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'usuario', 'criado_em')
 
     def validate(self, dados):
-        # Uma avaliação por usuário e faixa (regra do modelo de dados).
         faixa = dados.get('faixa') or getattr(self.instance, 'faixa', None)
         usuario = self.context['request'].user
         repetida = Avaliacao.objects.filter(usuario=usuario, faixa=faixa)
@@ -94,7 +86,6 @@ class TokenSerializer(serializers.Serializer):
 
     def validate(self, dados):
         email = dados['email'].strip().lower()
-        # Mesmo bloqueio do login do site: a API não é um atalho para força bruta.
         if protecao.bloqueado(email):
             raise serializers.ValidationError(
                 'Muitas tentativas de login. Aguarde 15 minutos e tente novamente.', code='authorization')

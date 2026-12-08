@@ -1,9 +1,3 @@
-"""
-TrackVault API v1 (UC06 — Consultar API REST Própria).
-
-Contrato: docs/api/documento_api.md. Documentação interativa em /api/v1/docs/.
-"""
-
 from django.db.models import Avg, Count
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
@@ -52,14 +46,11 @@ FILTROS_FAIXA = [
     retrieve=extend_schema(summary='Detalhar uma faixa'),
 )
 class FaixaViewSet(viewsets.ReadOnlyModelViewSet):
-    """Consulta pública do acervo, com os mesmos filtros da busca do site."""
-
     serializer_class = FaixaSerializer
 
     def get_queryset(self):
         if self.action != 'list':
             return Faixa.objects.select_related('album').annotate(media=Avg('avaliacoes__nota_pessoal'))
-        # Pela API só coleções públicas podem ser usadas como filtro.
         form = BuscaFaixaForm(self.request.query_params)
         if not form.is_valid():
             raise serializers.ValidationError(
@@ -136,8 +127,6 @@ class ColecaoViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class TokenView(APIView):
-    """Troca e-mail e senha por um token de acesso."""
-
     authentication_classes = []
     permission_classes = [permissions.AllowAny]
     throttle_scope = 'token'
@@ -146,7 +135,7 @@ class TokenView(APIView):
         summary='Obter token de acesso',
         request=TokenSerializer,
         responses={200: TokenRespostaSerializer, 400: OpenApiTypes.OBJECT, 429: OpenApiTypes.OBJECT},
-        examples=[OpenApiExample('Login', value={'email': 'curador@exemplo.com', 'password': 'sua-senha'},  # nosec B105 - exemplo da documentação
+        examples=[OpenApiExample('Login', value={'email': 'curador@exemplo.com', 'password': 'sua-senha'},  # nosec B105
                                  request_only=True)],
         tags=['auth'],
     )

@@ -1,12 +1,8 @@
-# Blueprint do Render: descreve o serviço web do TrackVault.
-# Valores com "sync: false" são segredos: o Render pede para preenchê-los
-# no painel na primeira vez e eles NUNCA ficam neste arquivo.
 services:
   - type: web
     name: trackvault
     runtime: python
     plan: free
-    # Mesma região do banco no Supabase (us-east-1) para reduzir latência.
     region: virginia
     buildCommand: bash build.sh
     startCommand: gunicorn config.wsgi:application --workers 2 --timeout 60
@@ -18,8 +14,6 @@ services:
         value: "False"
       - key: SECRET_KEY
         generateValue: true
-      # IP real do cliente: o Render fica atrás do Cloudflare, que envia o IP
-      # em CF-Connecting-IP. O X-Forwarded-For não é usado (NUM_PROXIES=0).
       - key: NUM_PROXIES
         value: "0"
       - key: CLIENT_IP_HEADER

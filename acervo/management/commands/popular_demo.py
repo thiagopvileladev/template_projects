@@ -1,17 +1,3 @@
-"""
-Popula o banco com dados de demonstração (PDF, seção 7.2: "contas de teste ou
-dados fictícios").
-
-Uso:
-    python manage.py popular_demo
-
-A senha das contas de teste vem da variável de ambiente DEMO_PASSWORD. Se ela
-não existir, uma senha aleatória é gerada e exibida uma única vez — nenhuma
-senha fica gravada no código ou no repositório.
-
-O comando é idempotente: rodar de novo não duplica nada.
-"""
-
 import os
 import secrets
 
@@ -26,7 +12,6 @@ CONTAS = [
     ('critica.demo@trackvault.app', 'critica_demo'),
 ]
 
-# (álbum, artista, ano, [(faixa, gênero, bpm, duração_ms)])
 ACERVO = [
     ('18 Months', 'Calvin Harris', 2012, [
         ('Feel So Close', 'eletronica', 128, 206000),
@@ -55,7 +40,6 @@ ACERVO = [
     ]),
 ]
 
-# (faixa, conta, nota pessoal, nota Pitchfork, resenha)
 AVALIACOES = [
     ('Feel So Close', 0, 9.0, 6.8, 'Sintetizadores limpos e um refrão que gruda.'),
     ('Get Lucky', 0, 9.5, 8.8, 'Groove impecável; a guitarra de Nile Rodgers carrega a faixa.'),

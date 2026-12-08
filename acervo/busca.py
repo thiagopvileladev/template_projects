@@ -1,10 +1,3 @@
-"""
-Busca no acervo (UC04 — Buscar Músicas no Acervo / F03 — Busca Avançada).
-
-Os filtros ficam em um formulário Django para que os parâmetros recebidos
-da URL sejam validados no servidor antes de chegar ao banco. A mesma função
-de filtragem é usada pela tela de busca e pela API REST.
-"""
 
 from django import forms
 from django.db.models import Avg, Q
@@ -40,7 +33,6 @@ class BuscaFaixaForm(forms.Form):
 
     def __init__(self, *args, usuario=None, **kwargs):
         super().__init__(*args, **kwargs)
-        # Só aparecem coleções que o usuário pode ver (públicas + as dele).
         visiveis = Q(is_publica=True)
         if usuario is not None and usuario.is_authenticated:
             visiveis |= Q(usuario=usuario)
@@ -63,7 +55,6 @@ class BuscaFaixaForm(forms.Form):
 
     @property
     def avancados_em_uso(self):
-        """True se algum filtro além da busca livre foi usado (ou tem erro)."""
         if not self.is_bound:
             return False
         return any(self.data.get(c) for c in self.CAMPOS_AVANCADOS) or bool(self.errors)
@@ -73,7 +64,6 @@ class BuscaFaixaForm(forms.Form):
 
 
 def filtrar_faixas(filtros, queryset=None):
-    """Aplica os filtros já validados (cleaned_data) e devolve o queryset."""
     qs = queryset if queryset is not None else Faixa.objects.all()
     qs = qs.select_related('album').annotate(media=Avg('avaliacoes__nota_pessoal'))
 

@@ -1,25 +1,21 @@
-/*
- * Identidade visual TrackVault — docs/prototipos/identidade_e_prototipos.md
- * Carregado depois do Bootstrap 5: a paleta da Fase 1 sobrescreve as
- * variáveis do tema escuro do Bootstrap e os componentes próprios (tv-*).
- */
+
 
 :root,
 [data-bs-theme="dark"] {
-    /* Paleta oficial */
-    --tv-bg: #121212;        /* Dark Slate */
-    --tv-surface: #1E1E1E;   /* Surface Charcoal */
+
+    --tv-bg: #121212;
+    --tv-surface: #1E1E1E;
     --tv-surface-2: #282828;
-    --tv-green: #1DB954;     /* Spotify Green */
+    --tv-green: #1DB954;
     --tv-green-hover: #1ed760;
-    --tv-red: #E50914;       /* Pitchfork Red */
-    --tv-text: #FFFFFF;      /* Pure White */
-    --tv-muted: #A7A7A7;     /* Muted Gray */
+    --tv-red: #E50914;
+    --tv-text: #FFFFFF;
+    --tv-muted: #A7A7A7;
     --tv-borda: #2f2f2f;
     --tv-fonte: 'Inter', 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --tv-fonte-titulo: 'Montserrat', var(--tv-fonte);
 
-    /* Bootstrap usando a paleta */
+
     --bs-body-bg: var(--tv-bg);
     --bs-body-color: var(--tv-text);
     --bs-body-font-family: var(--tv-fonte);
@@ -60,7 +56,7 @@ a:hover { text-decoration: underline; }
     background: var(--tv-green); color: #000; padding: .5rem 1rem; border-radius: 999px;
 }
 
-/* --- Navbar e logotipo ------------------------------------------------------ */
+
 .tv-navbar {
     background: rgba(18, 18, 18, .92);
     backdrop-filter: blur(8px);
@@ -89,7 +85,7 @@ a:hover { text-decoration: underline; }
 }
 .dropdown-menu { --bs-dropdown-bg: var(--tv-surface); --bs-dropdown-link-active-bg: var(--tv-green); --bs-dropdown-link-active-color: #000; }
 
-/* --- Botões ------------------------------------------------------------------ */
+
 .tv-btn, .tv-btn-primario {
     display: inline-flex; align-items: center; justify-content: center;
     width: 100%; padding: .6rem 1.25rem;
@@ -112,7 +108,7 @@ a:hover { text-decoration: underline; }
     color: var(--tv-green); text-decoration: underline;
 }
 
-/* --- Cartões e formulários ------------------------------------------------- */
+
 .tv-card {
     background: var(--tv-surface);
     border: 1px solid var(--tv-borda);
@@ -142,7 +138,7 @@ a:hover { text-decoration: underline; }
     padding: .75rem; border: 1px solid #3a3a3a; border-radius: 8px; background: var(--tv-bg);
 }
 
-/* --- Mensagens ---------------------------------------------------------------- */
+
 .tv-alert {
     padding: .75rem 1rem; margin-bottom: 1rem;
     border-radius: 8px; background: var(--tv-surface);
@@ -152,7 +148,7 @@ a:hover { text-decoration: underline; }
 .tv-alert-warning { border-left-color: #f5a623; }
 .tv-alert-info { border-left-color: var(--tv-muted); }
 
-/* --- Listagens --------------------------------------------------------------- */
+
 .tv-topo { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
 .tv-topo h1 { margin: 0; }
 
@@ -178,7 +174,7 @@ a:hover { text-decoration: underline; }
 .tv-paginacao { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; }
 .tv-filtros { margin-bottom: 1.5rem; }
 
-/* --- Detalhes ------------------------------------------------------------------ */
+
 .tv-detalhe { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
 .tv-detalhe > div { flex: 1 1 280px; }
 .tv-capa { width: 220px; max-width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
@@ -197,7 +193,7 @@ a:hover { text-decoration: underline; }
 .tv-lista { padding-left: 1.2rem; }
 .tv-lista li { margin-bottom: .35rem; }
 
-/* --- Página inicial (Tela 1 do protótipo) -------------------------------------- */
+
 .tv-hero {
     background: linear-gradient(135deg, rgba(29, 185, 84, .25), rgba(18, 18, 18, 0) 60%), var(--tv-surface);
     border: 1px solid var(--tv-borda);
@@ -209,7 +205,7 @@ a:hover { text-decoration: underline; }
 .tv-hero p { color: var(--tv-muted); font-size: 1.1rem; max-width: 560px; }
 .tv-card-faixa .tv-notas { display: flex; gap: .35rem; margin-top: .25rem; }
 
-/* --- Importação do Spotify ------------------------------------------------------ */
+
 .tv-busca-spotify { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0; }
 .tv-busca-spotify .form-control { flex: 1 1 220px; border-radius: 999px; }
 .tv-resultados { list-style: none; padding: 0; margin: 0 0 1rem; }
@@ -218,7 +214,7 @@ a:hover { text-decoration: underline; }
 .tv-resultado-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .tv-resultado-info strong, .tv-resultado-info span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* --- Relatório ------------------------------------------------------------------ */
+
 .tv-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
 .tv-kpi { display: flex; flex-direction: column; gap: .25rem; padding: 1.25rem; }
 .tv-kpi-valor { font-size: 2rem; color: var(--tv-green); line-height: 1.1; }
@@ -240,12 +236,12 @@ a:hover { text-decoration: underline; }
     .tv-card { padding: 1rem; }
 }
 
-/* --- Rodapé ---------------------------------------------------------------------- */
+
 .tv-footer { padding: 1.5rem 0; border-top: 1px solid var(--tv-borda); background: #0d0d0d; }
 .tv-footer a { color: var(--tv-muted); }
 .tv-footer a:hover { color: var(--tv-green); }
 
-/* --- Impressão (relatório) -------------------------------------------------------- */
+
 @media print {
     :root, [data-bs-theme="dark"] {
         --tv-bg: #fff; --tv-surface: #fff; --tv-text: #000; --tv-muted: #444; --tv-borda: #ccc;
@@ -264,7 +260,7 @@ a:hover { text-decoration: underline; }
     .tv-nota { border: 1px solid #000; background: none; color: #000; }
 }
 
-/* Larguras das barras do relatório em passos de 5% (sem style inline: CSP, achado DAST-02) */
+
 .tv-w-0 { width: 0%; }
 .tv-w-5 { width: 5%; }
 .tv-w-10 { width: 10%; }
@@ -289,10 +285,7 @@ a:hover { text-decoration: underline; }
 
 .tv-erro-500 { margin-top: 15vh; text-align: center; }
 
-/* ==========================================================================
-   Visual 2.0 — refinamento no estilo de players de música
-   (sobrepõe os estilos acima; nenhum estilo inline: CSP, achado DAST-02)
-   ========================================================================== */
+
 
 :root,
 [data-bs-theme="dark"] {
@@ -317,12 +310,12 @@ h1 { letter-spacing: -.02em; }
 h2 { font-size: 1.25rem; }
 ::selection { background: rgba(29, 185, 84, .35); }
 
-/* Navbar mais limpa */
+
 .tv-navbar { background: rgba(10, 10, 10, .85); }
 .tv-navbar .nav-link { font-size: .95rem; padding-left: .75rem !important; padding-right: .75rem !important; border-radius: 999px; }
 .tv-navbar .nav-link.active { box-shadow: none; background: var(--tv-surface-2); }
 
-/* Busca com ícone de lupa (SVG em data: — permitido pelo img-src da CSP) */
+
 .tv-busca-rapida .form-control,
 .tv-busca-spotify .form-control,
 .tv-input-busca {
@@ -335,7 +328,7 @@ h2 { font-size: 1.25rem; }
 .tv-busca-rapida .form-control { background-color: var(--tv-surface-2); border-color: transparent; }
 .tv-busca-rapida .form-control:hover { background-color: var(--tv-surface-3); }
 
-/* Cartões e botões */
+
 .tv-card { border-radius: var(--tv-raio); border-color: var(--tv-borda); }
 .tv-btn, .tv-btn-primario { font-size: .95rem; letter-spacing: .01em; padding: .55rem 1.35rem; }
 .tv-btn:hover, .tv-btn-primario:hover { transform: scale(1.03); }
@@ -343,13 +336,13 @@ h2 { font-size: 1.25rem; }
 .tv-btn-sm { padding: .35rem .95rem; font-size: .85rem; }
 .form-control, .form-select { border-radius: 8px; border-color: #333; background-color: #121212; }
 
-/* Cabeçalho das páginas de listagem */
+
 .tv-pagina-topo { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
 .tv-pagina-topo h1 { margin: 0; font-size: clamp(1.8rem, 4.5vw, 2.6rem); font-weight: 800; }
 .tv-pagina-topo p { margin: .25rem 0 0; color: var(--tv-muted); }
 .tv-rotulo { display: block; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tv-muted); }
 
-/* --- Lista de faixas (tracklist) ------------------------------------------------ */
+
 .tv-faixas-wrap { overflow-x: auto; }
 .tv-faixas { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .925rem; }
 .tv-faixas th {
@@ -392,7 +385,7 @@ h2 { font-size: 1.25rem; }
     .tv-col-num { width: 2rem; }
 }
 
-/* --- Cabeçalho de mídia (álbum, faixa, coleção) --------------------------------- */
+
 .tv-cabecalho-midia {
     display: flex; align-items: flex-end; gap: clamp(1rem, 3vw, 2rem); flex-wrap: wrap;
     padding: clamp(1.25rem, 4vw, 2rem);
@@ -416,40 +409,40 @@ h2 { font-size: 1.25rem; }
 .tv-meta > * + *::before { content: "•"; margin-right: .5rem; color: var(--tv-muted); }
 .tv-cabecalho-info .tv-actions { margin-top: 1.25rem; }
 
-/* Mosaico de capas (coleções) */
+
 .tv-mosaico { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; overflow: hidden; background: var(--tv-surface-3); }
 .tv-mosaico img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tv-mosaico-1 img { grid-column: 1 / -1; grid-row: 1 / -1; }
 .tv-mosaico-vazio { display: grid; place-items: center; font-size: 3rem; color: var(--tv-muted); }
 .tv-album .tv-mosaico { width: 100%; aspect-ratio: 1; border-radius: 8px; margin-bottom: .5rem; box-shadow: var(--tv-sombra); }
 
-/* Grade de cartões (álbuns, coleções, página inicial) */
+
 .tv-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 1.1rem; }
 .tv-album { background: var(--tv-surface); border-color: transparent; padding: .85rem; }
 .tv-album:hover { background: var(--tv-surface-2); transform: none; }
 .tv-album strong { font-weight: 600; }
 .tv-album span, .tv-album small { font-size: .85rem; }
 
-/* Estado vazio */
+
 .tv-vazio { text-align: center; padding: 3rem 1rem; color: var(--tv-muted); }
 .tv-vazio-icone { font-size: 2.5rem; margin-bottom: .5rem; }
 .tv-vazio p { margin-bottom: 1rem; }
 
-/* Avaliações */
+
 .tv-avaliacao { background: var(--tv-surface); }
 .tv-avatar-avaliacao {
     display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
     background: var(--tv-surface-3); color: var(--tv-text); font-weight: 700; font-size: .85rem;
 }
 
-/* Paginação em "pílulas" */
+
 .tv-paginacao a {
     padding: .35rem .9rem; border-radius: 999px; background: var(--tv-surface-2);
     color: var(--tv-text); text-decoration: none;
 }
 .tv-paginacao a:hover { background: var(--tv-surface-3); }
 
-/* Relatório: KPI com destaque */
+
 .tv-kpi { border-color: var(--tv-borda); }
 .tv-kpi-valor { font-weight: 800; }
 
@@ -458,7 +451,7 @@ h2 { font-size: 1.25rem; }
     .tv-mini-capa { box-shadow: none; }
 }
 
-/* Ranking do relatório com capas */
+
 .tv-ranking { padding-left: 1.6rem; }
 .tv-ranking li { padding: .3rem .4rem; border-radius: 6px; }
 .tv-ranking li:hover { background: rgba(255, 255, 255, .05); }
@@ -467,7 +460,7 @@ h2 { font-size: 1.25rem; }
     .tv-ranking li:hover { background: none; }
 }
 
-/* Busca da lista de faixas: barra principal + filtros avançados recolhíveis */
+
 .tv-busca-faixas { margin-bottom: 1.75rem; }
 .tv-busca-linha { display: flex; gap: .5rem; flex-wrap: wrap; }
 .tv-busca-linha .form-control {
@@ -485,7 +478,7 @@ h2 { font-size: 1.25rem; }
 .tv-filtros-avancados[open] summary::before { transform: rotate(90deg); }
 .tv-filtros-avancados summary:hover { color: var(--tv-text); }
 
-/* Títulos longos com reticências em qualquer largura de tela */
+
 .tv-faixas { table-layout: fixed; }
 .tv-faixas .tv-col-album { width: 26%; }
 .tv-faixas .tv-col-genero { width: 9.5rem; }
@@ -495,5 +488,5 @@ h2 { font-size: 1.25rem; }
     .tv-col-bpm, .tv-col-nota { width: 4rem; }
 }
 
-/* Cards: nomes longos em uma linha, com reticências (cards alinhados) */
+
 .tv-album > span, .tv-album > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
